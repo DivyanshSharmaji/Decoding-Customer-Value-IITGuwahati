@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Data Cleaning Summary</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --surface: #141414;
+    --card: #1a1a1a;
+    --border: #2a2a2a;
+    --accent-green: #00e5a0;
+    --accent-red: #ff4d6d;
+    --accent-yellow: #ffd166;
+    --accent-blue: #5b9cf6;
+    --text: #f0f0f0;
+    --muted: #888;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    padding: 48px 24px;
+  }
+
+  .wrapper {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  /* HEADER */
+  .header {
+    margin-bottom: 56px;
+  }
+
+  .eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 800;
+    line-height: 1.05;
+    color: var(--text);
+  }
+
+  h1 span {
+    color: var(--accent-green);
+  }
+
+  .subtitle {
+    margin-top: 14px;
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 400;
+    max-width: 560px;
+    line-height: 1.6;
+  }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: flex;
+    gap: 2px;
+    margin-bottom: 56px;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .stat {
+    flex: 1;
+    padding: 20px 24px;
+    background: var(--card);
+    border: 1px solid var(--border);
+  }
+
+  .stat:first-child { border-radius: 12px 0 0 12px; }
+  .stat:last-child  { border-radius: 0 12px 12px 0; }
+
+  .stat-num {
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .green { color: var(--accent-green); }
+  .red   { color: var(--accent-red); }
+  .yellow{ color: var(--accent-yellow); }
+  .blue  { color: var(--accent-blue); }
+
+  /* SECTION TITLE */
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .section-label h2 {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+  }
+
+  .section-label .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .dot-green  { background: var(--accent-green); }
+  .dot-red    { background: var(--accent-red); }
+  .dot-yellow { background: var(--accent-yellow); }
+
+  /* CARDS GRID */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 48px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+
+  .card:hover {
+    transform: translateY(-2px);
+  }
+
+  .card.added   { border-top: 3px solid var(--accent-green); }
+  .card.removed { border-top: 3px solid var(--accent-red); }
+  .card.modified{ border-top: 3px solid var(--accent-yellow); }
+
+  .card-tag {
+    display: inline-block;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 4px;
+    margin-bottom: 14px;
+  }
+
+  .tag-added    { background: rgba(0,229,160,0.12); color: var(--accent-green); }
+  .tag-removed  { background: rgba(255,77,109,0.12); color: var(--accent-red); }
+  .tag-modified { background: rgba(255,209,102,0.12); color: var(--accent-yellow); }
+
+  .card-col-name {
+    font-family: 'DM Mono', monospace;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+
+  .card-why {
+    font-size: 13.5px;
+    color: #aaa;
+    line-height: 1.65;
+  }
+
+  .card-formula {
+    margin-top: 12px;
+    padding: 8px 12px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 6px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11.5px;
+    color: var(--accent-blue);
+  }
+
+  /* REMOVED SECTION — single wide card */
+  .removed-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent-red);
+    border-radius: 14px;
+    padding: 28px 32px;
+    margin-bottom: 48px;
+  }
+
+  .removed-card .col-name {
+    font-family: 'DM Mono', monospace;
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--accent-red);
+    margin-bottom: 10px;
+    text-decoration: line-through;
+    text-decoration-color: rgba(255,77,109,0.5);
+  }
+
+  .removed-card p {
+    font-size: 14px;
+    color: #aaa;
+    line-height: 1.7;
+    max-width: 680px;
+  }
+
+  .proof-pill {
+    display: inline-block;
+    margin-top: 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    padding: 4px 12px;
+    background: rgba(255,77,109,0.1);
+    color: var(--accent-red);
+    border-radius: 20px;
+  }
+
+  /* DIVIDER */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 48px 0;
+  }
+
+  /* FOOTER NOTE */
+  .footer-note {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+    padding-top: 16px;
+    letter-spacing: 0.05em;
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="eyebrow">Phase 1 — Feature Engineering Report</div>
+    <h1>Data Cleaning<br/><span>Summary</span></h1>
+    <p class="subtitle">A full record of every column that was added, removed, or modified — with the exact reason behind each decision.</p>
+  </div>
+
+  <!-- STATS BAR -->
+  <div class="stats-bar">
+    <div class="stat">
+      <div class="stat-num green">+6</div>
+      <div class="stat-label">Columns Added</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num red">−1</div>
+      <div class="stat-label">Column Removed</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num yellow">~17</div>
+      <div class="stat-label">Columns Modified</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num blue">3,900</div>
+      <div class="stat-label">Total Rows</div>
+    </div>
+  </div>
+
+  <!-- ADDED COLUMNS -->
+  <div class="section-label">
+    <div class="dot dot-green"></div>
+    <h2>Columns Added</h2>
+  </div>
+
+  <div class="grid">
+
+    <div class="card added">
+      <span class="card-tag tag-added">New Feature</span>
+      <div class="card-col-name">clv_proxy</div>
+      <p class="card-why">Approximates how much a customer has spent with the brand in total. This is the single most important number for understanding who your best customers are.</p>
+      <div class="card-formula">previous_purchases × purchase_amount_usd</div>
+    </div>
+
+    <div class="card added">
+      <span class="card-tag tag-added">New Feature</span>
+      <div class="card-col-name">age_group</div>
+      <p class="card-why">Segments customers into generational cohorts — Gen Z, Millennial, Gen X, Boomer. Marketing campaigns, product decisions, and pricing all change by generation.</p>
+      <div class="card-formula">bins: 18–27 / 28–43 / 44–59 / 60–70</div>
+    </div>
+
+    <div class="card added">
+      <span class="card-tag tag-added">New Feature</span>
+      <div class="card-col-name">purchase_frequency_rank</div>
+      <p class="card-why">Converts the text-based purchase frequency into an ordinal number (1–5). ML models cannot understand "Weekly" or "Quarterly" as text — they need numbers.</p>
+      <div class="card-formula">Annually=1 → Weekly=5</div>
+    </div>
+
+    <div class="card added">
+      <span class="card-tag tag-added">New Feature</span>
+      <div class="card-col-name">is_high_value</div>
+      <p class="card-why">Flags customers who are both loyal (top 25% in purchases) AND satisfied (rating ≥ 4.0). These are the customers the brand must protect at all costs.</p>
+      <div class="card-formula">prev_purchases ≥ 75th pct AND rating ≥ 4.0</div>
+    </div>
+
+    <div class="card added">
+      <span class="card-tag tag-added">New Feature</span>
+      <div class="card-col-name">spend_tier</div>
+      <p class="card-why">Buckets each transaction into Low / Mid / High spend. Useful for discount targeting — you don't offer the same deal to a $20 buyer and a $90 buyer.</p>
+      <div class="card-formula">Low: $20–39 / Mid: $40–69 / High: $70–100</div>
+    </div>
+
+    <div class="card added">
+      <span class="card-tag tag-added">New Feature</span>
+      <div class="card-col-name">is_repeat_buyer</div>
+      <p class="card-why">Simple 0/1 flag — has this customer come back more than once? Separates one-time buyers from returning customers, which is the first split in any retention analysis.</p>
+      <div class="card-formula">previous_purchases > 1 → 1, else 0</div>
+    </div>
+
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- REMOVED COLUMN -->
+  <div class="section-label">
+    <div class="dot dot-red"></div>
+    <h2>Column Removed</h2>
+  </div>
+
+  <div class="removed-card">
+    <div class="col-name">Promo Code Used</div>
+    <p>This column was dropped because it was a <strong style="color:#f0f0f0;">100% exact duplicate</strong> of <code style="color:var(--accent-yellow); font-family:'DM Mono',monospace; font-size:13px;">Discount Applied</code> — every single row across all 3,900 records had identical values. Keeping it would add noise to ML models and create confusion in SQL queries. There was zero informational gain from retaining it.</p>
+    <span class="proof-pill">⚠ 0 rows differed between the two columns</span>
+  </div>
+
+  <hr class="divider"/>
+
+  <!-- MODIFIED COLUMNS -->
+  <div class="section-label">
+    <div class="dot dot-yellow"></div>
+    <h2>Columns Modified</h2>
+  </div>
+
+  <div class="grid">
+
+    <div class="card modified">
+      <span class="card-tag tag-modified">Fixed Values</span>
+      <div class="card-col-name">purchase_frequency</div>
+      <p class="card-why"><strong style="color:#f0f0f0;">Fortnightly → Bi-Weekly</strong> and <strong style="color:#f0f0f0;">Every 3 Months → Quarterly</strong>. Both pairs meant the exact same thing but were stored as different labels — this would have split one group into two in any analysis.</p>
+    </div>
+
+    <div class="card modified">
+      <span class="card-tag tag-modified">Nulls Filled</span>
+      <div class="card-col-name">review_rating</div>
+      <p class="card-why">37 rows had missing ratings. Filled using each product's own median rating — not the global average — because different items have different rating baselines.</p>
+    </div>
+
+    <div class="card modified">
+      <span class="card-tag tag-modified">Encoded 0/1</span>
+      <div class="card-col-name">is_subscribed</div>
+      <p class="card-why">Was stored as <code style="color:var(--accent-yellow); font-family:'DM Mono',monospace; font-size:12px;">"Yes" / "No"</code> text. Converted to integer 0/1 so ML models can use it directly without extra encoding steps.</p>
+    </div>
+
+    <div class="card modified">
+      <span class="card-tag tag-modified">Encoded 0/1</span>
+      <div class="card-col-name">discount_applied</div>
+      <p class="card-why">Same as above — was <code style="color:var(--accent-yellow); font-family:'DM Mono',monospace; font-size:12px;">"Yes" / "No"</code> text. Converted to 0/1 integer for ML compatibility and cleaner SQL aggregations.</p>
+    </div>
+
+    <div class="card modified">
+      <span class="card-tag tag-modified">Renamed</span>
+      <div class="card-col-name">All 17 columns</div>
+      <p class="card-why">Every column renamed from mixed-case with spaces (e.g. <code style="color:var(--accent-yellow); font-family:'DM Mono',monospace; font-size:12px;">Purchase Amount (USD)</code>) to clean snake_case (e.g. <code style="color:var(--accent-green); font-family:'DM Mono',monospace; font-size:12px;">purchase_amount_usd</code>). Standard practice for SQL and Python compatibility.</p>
+    </div>
+
+  </div>
+
+  <div class="footer-note">Dataset_Cleaned.csv — 3,900 rows × 23 columns — Phase 1 Complete</div>
+
+</div>
+</body>
+</html>
